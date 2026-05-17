@@ -1,0 +1,3057 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Personal HQ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    rel="stylesheet">
+  <style>
+    /* ===== CSS Variables ===== */
+    :root {
+      --bg-primary: #0f0f0f;
+      --bg-secondary: #1a1a1a;
+      --bg-card: #1e1e1e;
+      --bg-hover: #252525;
+      --accent: #7c6ff7;
+      --accent-dim: #3d3875;
+      --green: #4ade80;
+      --red: #f87171;
+      --amber: #fbbf24;
+      --text-primary: #f5f5f5;
+      --text-secondary: #888;
+      --text-dim: #555;
+      --border: #2a2a2a;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    /* ===== Reset ===== */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-family: 'Space Grotesk', sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ===== Scrollbar ===== */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--text-dim);
+    }
+
+    /* ===== Header ===== */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .header-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.5px;
+    }
+
+    .header-update {
+      font-size: 12px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .header-stats {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+
+    .header-stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .header-stat-label {
+      font-size: 10px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-top: 2px;
+    }
+
+    /* ===== Desktop Tab Nav ===== */
+    .tab-nav {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+      position: sticky;
+      top: 72px;
+      z-index: 99;
+    }
+
+    .tab-nav-inner {
+      display: flex;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .tab-btn {
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 14px 20px;
+      transition: color 0.2s, border-color 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+    }
+
+    /* ===== Main ===== */
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 100px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    /* ===== Mobile Nav ===== */
+    .mobile-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      z-index: 200;
+      padding: 6px 0;
+      padding-bottom: max(6px, env(safe-area-inset-bottom));
+    }
+
+    .mobile-nav-inner {
+      display: flex;
+      justify-content: space-around;
+    }
+
+    .mobile-tab-btn {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 10px;
+      font-weight: 500;
+      padding: 8px 20px;
+      transition: color 0.2s;
+    }
+
+    .mobile-tab-btn.active {
+      color: var(--accent);
+    }
+
+    .mobile-tab-btn .tab-icon {
+      font-size: 20px;
+    }
+
+    /* ===== Card ===== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    /* ===== Layout ===== */
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* ===== Color Utilities ===== */
+    .c-green {
+      color: var(--green);
+    }
+
+    .c-red {
+      color: var(--red);
+    }
+
+    .c-amber {
+      color: var(--amber);
+    }
+
+    .c-accent {
+      color: var(--accent);
+    }
+
+    .c-dim {
+      color: var(--text-dim);
+    }
+
+    .c-secondary {
+      color: var(--text-secondary);
+    }
+
+    /* ===== Badge ===== */
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .badge-high {
+      background: rgba(248, 113, 113, .15);
+      color: var(--red);
+    }
+
+    .badge-mid {
+      background: rgba(251, 191, 36, .15);
+      color: var(--amber);
+    }
+
+    .badge-low {
+      background: rgba(136, 136, 136, .15);
+      color: var(--text-secondary);
+    }
+
+    /* ===== Buttons ===== */
+    .btn {
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: #fff;
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      transition: opacity 0.2s;
+    }
+
+    .btn:hover {
+      opacity: 0.85;
+    }
+
+    .btn-ghost {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 16px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn-danger {
+      background: rgba(248, 113, 113, .15);
+      color: var(--red);
+      border: none;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      transition: background 0.2s;
+    }
+
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, .28);
+    }
+
+    /* ===== Skeleton ===== */
+    @keyframes shimmer {
+      0% {
+        background-position: -200% 0;
+      }
+
+      100% {
+        background-position: 200% 0;
+      }
+    }
+
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-card) 25%, var(--bg-hover) 50%, var(--bg-card) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.5s infinite;
+      border-radius: 6px;
+    }
+
+    /* ===== Placeholder ===== */
+    .placeholder {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-dim);
+      font-size: 14px;
+      padding: 60px;
+      text-align: center;
+    }
+
+    /* ===== Divider ===== */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 16px 0;
+    }
+
+    /* ===== Error Banner ===== */
+    .error-banner {
+      background: rgba(248, 113, 113, .1);
+      border: 1px solid rgba(248, 113, 113, .3);
+      border-radius: var(--radius-sm);
+      color: var(--red);
+      font-size: 13px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== Portfolio Card ===== */
+    .coin-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      transition: border-color 0.2s;
+    }
+
+    .coin-card:hover {
+      border-color: var(--accent-dim);
+    }
+
+    .coin-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 14px;
+    }
+
+    .coin-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .coin-symbol {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .coin-price-main {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .coin-change {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .coin-price-usd {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 2px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .coin-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      padding: 3px 0;
+    }
+
+    .coin-row-label {
+      color: var(--text-secondary);
+    }
+
+    .coin-row-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+    }
+
+    .coin-pnl {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .pnl-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .pnl-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .pnl-pct {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* skeleton coin card */
+    .coin-card-skeleton {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+
+    .sk-line {
+      height: 14px;
+      margin-bottom: 10px;
+    }
+
+    .sk-line-sm {
+      height: 11px;
+    }
+
+    /* ===== Portfolio Summary ===== */
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .summary-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .summary-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .summary-pnl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      margin-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .summary-pnl-label {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .summary-pnl-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    /* ===== Market Overview Cards ===== */
+    .market-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      text-align: center;
+    }
+
+    .market-metric {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .market-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .market-sub {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    /* ===== DCA / Calculator ===== */
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 16px;
+    }
+
+    .calc-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .calc-slider-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .calc-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      min-width: 80px;
+      text-align: right;
+    }
+
+    input[type=range] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      background: var(--accent);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .calc-result {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-top: 8px;
+    }
+
+    .calc-result-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 0;
+      font-size: 14px;
+    }
+
+    .calc-result-label {
+      color: var(--text-secondary);
+    }
+
+    .calc-result-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+    }
+
+    /* ===== Passive Income Calc ===== */
+    .pi-input-wrap {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .pi-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .pi-field label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .pi-field input {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .pi-field input:focus {
+      border-color: var(--accent);
+    }
+
+    .pi-disclaimer {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 12px;
+      font-style: italic;
+    }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .7);
+      z-index: 500;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      transform: translateY(16px);
+      transition: transform 0.2s;
+    }
+
+    .modal-overlay.open .modal {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+      padding: 4px;
+      transition: color 0.2s;
+    }
+
+    .modal-close:hover {
+      color: var(--text-primary);
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-field input,
+    .form-field select {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      width: 100%;
+    }
+
+    .form-field input:focus,
+    .form-field select:focus {
+      border-color: var(--accent);
+    }
+
+    .form-field select option {
+      background: var(--bg-secondary);
+    }
+
+    .form-hint {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+
+    .form-error {
+      font-size: 12px;
+      color: var(--red);
+      margin-top: -8px;
+      margin-bottom: 8px;
+    }
+
+    /* ===== WWM: Event Cards ===== */
+    .event-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      transition: border-color 0.2s;
+    }
+
+    .event-card.urgent {
+      border-color: rgba(248, 113, 113, .55);
+    }
+
+    .event-card.warning {
+      border-color: rgba(251, 191, 36, .45);
+    }
+
+    .event-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+
+    .event-name {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .event-note {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .event-countdown {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 24px;
+      font-weight: 700;
+      margin: 10px 0 4px;
+    }
+
+    .event-end-date {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .event-warning-text {
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    /* ===== WWM: Checklist ===== */
+    .checklist-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .checklist-item:last-child {
+      border-bottom: none;
+    }
+
+    .checklist-cb {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checklist-label {
+      font-size: 14px;
+      flex: 1;
+    }
+
+    .checklist-label.done {
+      color: var(--text-dim);
+      text-decoration: line-through;
+    }
+
+    .checklist-tag {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(124, 111, 247, .15);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .checklist-del {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0 4px;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+
+    .checklist-del:hover {
+      color: var(--red);
+    }
+
+    /* ===== WWM: Ideas ===== */
+    .idea-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .idea-item:last-child {
+      border-bottom: none;
+    }
+
+    .idea-cb {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .idea-text {
+      font-size: 14px;
+      flex: 1;
+    }
+
+    .idea-text.done {
+      color: var(--text-dim);
+      text-decoration: line-through;
+    }
+
+    .idea-del {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 0 4px;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+
+    .idea-del:hover {
+      color: var(--red);
+    }
+
+    /* ===== WWM: Quick Notes ===== */
+    .notes-textarea {
+      width: 100%;
+      min-height: 180px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.7;
+      padding: 14px;
+      outline: none;
+      resize: vertical;
+      transition: border-color 0.2s;
+    }
+
+    .notes-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .notes-saved {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 6px;
+      height: 16px;
+    }
+
+    /* ===== Content Hub: Filter Tabs ===== */
+    .filter-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-tab {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 5px 14px;
+      transition: all 0.2s;
+    }
+
+    .filter-tab:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .filter-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* ===== Content Hub: Topic Item ===== */
+    .topic-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topic-item:last-child {
+      border-bottom: none;
+    }
+
+    .topic-cb {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .topic-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .topic-text {
+      font-size: 14px;
+      line-height: 1.4;
+    }
+
+    .topic-text.done {
+      color: var(--text-dim);
+      text-decoration: line-through;
+    }
+
+    .topic-meta {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .topic-cat {
+      font-size: 10px;
+      color: var(--text-dim);
+      background: var(--bg-hover);
+      padding: 1px 7px;
+      border-radius: 3px;
+    }
+
+    .topic-del {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 0 4px;
+      transition: color 0.2s;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .topic-del:hover {
+      color: var(--red);
+    }
+
+    /* Section header for done / undone split */
+    .topic-section-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      padding: 10px 0 4px;
+    }
+
+    /* ===== Content Hub: Posting Tracker ===== */
+    .posting-stat-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .posting-stat {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px;
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .posting-stat-value {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .posting-stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .posting-warn {
+      background: rgba(251, 191, 36, .1);
+      border: 1px solid rgba(251, 191, 36, .3);
+      border-radius: var(--radius-sm);
+      color: var(--amber);
+      font-size: 13px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .post-log-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .post-log-item:last-child {
+      border-bottom: none;
+    }
+
+    .post-log-date {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-secondary);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .post-log-platform {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .post-log-title {
+      color: var(--text-secondary);
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .post-log-del {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 0 4px;
+      transition: color 0.2s;
+      line-height: 1;
+    }
+
+    .post-log-del:hover {
+      color: var(--red);
+    }
+
+    /* ===== Content Hub: Quick Links ===== */
+    .quick-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .quick-link {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-primary);
+      cursor: pointer;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 10px 18px;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .quick-link:hover {
+      border-color: var(--accent);
+      background: var(--bg-hover);
+    }
+
+    /* ===== Tab fade-in ===== */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .tab-content.active {
+      animation: fadeIn 0.18s ease;
+    }
+
+    /* ===== Card hover lift ===== */
+    .coin-card:hover {
+      border-color: var(--accent-dim);
+      transform: translateY(-1px);
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .event-card:hover {
+      transform: translateY(-1px);
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    /* ===== Urgency dot on tab buttons ===== */
+    .tab-btn-wrap {
+      position: relative;
+      display: inline-flex;
+    }
+
+    .urgency-dot {
+      position: absolute;
+      top: 10px;
+      right: 4px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      display: none;
+    }
+
+    .urgency-dot.show {
+      display: block;
+    }
+
+    /* ===== Loading overlay (full-width sections) ===== */
+    .section-loading {
+      color: var(--text-dim);
+      font-size: 13px;
+      padding: 20px 0;
+      text-align: center;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .tab-nav {
+        display: none;
+      }
+
+      .mobile-nav {
+        display: block;
+      }
+
+      .grid-2,
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+
+      .header-stats {
+        gap: 18px;
+      }
+
+      .header-stat-value {
+        font-size: 15px;
+      }
+
+      .calc-row {
+        flex-wrap: wrap;
+      }
+
+      .calc-value {
+        min-width: 60px;
+      }
+
+      .pi-input-wrap {
+        flex-direction: column;
+      }
+
+      .posting-stat-row {
+        flex-direction: column;
+      }
+
+      .posting-stat {
+        min-width: unset;
+      }
+
+      .quick-links {
+        flex-direction: column;
+      }
+
+      /* Modal full-width + scrollable on mobile */
+      .modal {
+        max-height: 90dvh;
+        overflow-y: auto;
+      }
+
+      .modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+      }
+
+      .modal {
+        border-radius: var(--radius) var(--radius) 0 0;
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ===== HEADER ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="header-title">Personal HQ</div>
+        <div class="header-update">
+          <span>🔄</span><span id="lastUpdatedText">กำลังโหลด…</span>
+        </div>
+      </div>
+      <div class="header-stats">
+        <div>
+          <div class="header-stat-value mono" id="hdrPortfolio">฿ —</div>
+          <div class="header-stat-label">total portfolio</div>
+        </div>
+        <div>
+          <div class="header-stat-value" id="hdrFearGreed">—</div>
+          <div class="header-stat-label">Fear &amp; Greed</div>
+        </div>
+        <div>
+          <div class="header-stat-value" id="hdrWwmEvent">—</div>
+          <div class="header-stat-label">WWM Event</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== DESKTOP TAB NAV ===== -->
+  <nav class="tab-nav" id="tabNav">
+    <div class="tab-nav-inner">
+      <div class="tab-btn-wrap">
+        <button class="tab-btn active" data-tab="investment">💹 Investment</button>
+      </div>
+      <div class="tab-btn-wrap">
+        <button class="tab-btn" data-tab="wwm">⚔️ Where Winds Meet</button>
+        <span class="urgency-dot" id="wwmUrgencyDot"></span>
+      </div>
+      <div class="tab-btn-wrap">
+        <button class="tab-btn" data-tab="content">📱 Content Hub</button>
+        <span class="urgency-dot" id="contentUrgencyDot"></span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="app">
+
+    <!-- ========== TAB 1: INVESTMENT ========== -->
+    <section class="tab-content active" id="tab-investment">
+      <div class="stack">
+
+        <!-- Error banner (hidden by default) -->
+        <div class="error-banner" id="priceError" style="display:none">
+          ⚠️ ไม่สามารถโหลดราคาได้ — แสดงข้อมูลล่าสุดที่ cache ไว้
+        </div>
+
+        <!-- Section A: Portfolio Cards -->
+        <div>
+          <div class="row-between" style="margin-bottom:12px">
+            <div class="card-title" style="margin:0">Portfolio</div>
+            <button class="btn btn-sm" onclick="openAddCoinModal()">+ Add Coin</button>
+          </div>
+          <div class="grid-3" id="portfolioCards">
+            <!-- skeleton while loading -->
+            <div class="coin-card-skeleton">
+              <div class="skeleton sk-line" style="width:60%"></div>
+              <div class="skeleton sk-line-sm" style="width:40%"></div>
+              <div class="skeleton sk-line" style="width:80%; margin-top:16px"></div>
+              <div class="skeleton sk-line-sm" style="width:70%"></div>
+              <div class="skeleton sk-line-sm" style="width:55%"></div>
+            </div>
+            <div class="coin-card-skeleton">
+              <div class="skeleton sk-line" style="width:55%"></div>
+              <div class="skeleton sk-line-sm" style="width:35%"></div>
+              <div class="skeleton sk-line" style="width:75%; margin-top:16px"></div>
+              <div class="skeleton sk-line-sm" style="width:65%"></div>
+              <div class="skeleton sk-line-sm" style="width:50%"></div>
+            </div>
+            <div class="coin-card-skeleton">
+              <div class="skeleton sk-line" style="width:65%"></div>
+              <div class="skeleton sk-line-sm" style="width:45%"></div>
+              <div class="skeleton sk-line" style="width:70%; margin-top:16px"></div>
+              <div class="skeleton sk-line-sm" style="width:60%"></div>
+              <div class="skeleton sk-line-sm" style="width:48%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section B: Portfolio Summary -->
+        <div class="card" id="portfolioSummary">
+          <div class="card-title">Portfolio Summary</div>
+          <div class="summary-row">
+            <span class="summary-label">Total Value</span>
+            <span class="summary-value mono" id="sumTotalValue"><span class="skeleton"
+                style="display:inline-block;width:100px;height:16px"></span></span>
+          </div>
+          <div class="summary-row">
+            <span class="summary-label">Total Invested</span>
+            <span class="summary-value mono" id="sumTotalInvested"><span class="skeleton"
+                style="display:inline-block;width:90px;height:16px"></span></span>
+          </div>
+          <div class="summary-pnl-row">
+            <span class="summary-pnl-label">Total P&amp;L</span>
+            <div style="text-align:right">
+              <div class="summary-pnl-value" id="sumPnlAmount"><span class="skeleton"
+                  style="display:inline-block;width:110px;height:18px"></span></div>
+              <div class="mono" style="font-size:13px" id="sumPnlPct"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section D: Market Overview (load first alongside portfolio) -->
+        <div>
+          <div class="card-title">Market Overview</div>
+          <div class="grid-3">
+            <div class="market-card">
+              <div class="market-metric" id="mktFng"><span class="skeleton"
+                  style="display:inline-block;width:60px;height:32px"></span></div>
+              <div class="market-label">Fear &amp; Greed</div>
+              <div class="market-sub" id="mktFngLabel">—</div>
+            </div>
+            <div class="market-card">
+              <div class="market-metric" id="mktBtcDom"><span class="skeleton"
+                  style="display:inline-block;width:70px;height:32px"></span></div>
+              <div class="market-label">BTC Dominance</div>
+              <div class="market-sub" id="mktBtcDomSub">—</div>
+            </div>
+            <div class="market-card">
+              <div class="market-metric" id="mktBtc24h"><span class="skeleton"
+                  style="display:inline-block;width:70px;height:32px"></span></div>
+              <div class="market-label">BTC 24h Change</div>
+              <div class="market-sub" id="mktBtc24hSub">—</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section C: DCA Calculator -->
+        <div class="card">
+          <div class="card-title">DCA Calculator</div>
+          <div class="calc-row">
+            <span class="calc-label">ลงทุนทุกเดือน</span>
+            <div class="calc-slider-wrap">
+              <input type="range" id="dcaAmount" min="500" max="50000" step="500" value="2000">
+            </div>
+            <span class="calc-value" id="dcaAmountVal">฿2,000</span>
+          </div>
+          <div class="calc-row">
+            <span class="calc-label">ระยะเวลา</span>
+            <div class="calc-slider-wrap">
+              <input type="range" id="dcaYears" min="1" max="10" step="1" value="3">
+            </div>
+            <span class="calc-value" id="dcaYearsVal">3 ปี</span>
+          </div>
+          <div class="calc-row">
+            <span class="calc-label">Expected return</span>
+            <div class="calc-slider-wrap">
+              <input type="range" id="dcaReturn" min="10" max="200" step="5" value="50">
+            </div>
+            <span class="calc-value" id="dcaReturnVal">50%</span>
+          </div>
+          <div class="calc-result">
+            <div class="calc-result-row">
+              <span class="calc-result-label">ลงทุนรวม</span>
+              <span class="calc-result-value" id="dcaResInvested">—</span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">คาดได้รับ</span>
+              <span class="calc-result-value" id="dcaResExpected">—</span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">กำไรประมาณ</span>
+              <span class="calc-result-value c-green" id="dcaResProfit">—</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section E: Passive Income Goal Calculator -->
+        <div class="card">
+          <div class="card-title">Passive Income Goal</div>
+          <div class="pi-input-wrap">
+            <div class="pi-field">
+              <label>เป้า passive income/เดือน (฿)</label>
+              <input type="number" id="piTarget" value="5000" min="100" step="100">
+            </div>
+            <div class="pi-field">
+              <label>ผลตอบแทนคาด/ปี (%)</label>
+              <input type="number" id="piReturn" value="8" min="1" max="100">
+            </div>
+          </div>
+          <div class="calc-result">
+            <div class="calc-result-row">
+              <span class="calc-result-label">ต้องมีทุน</span>
+              <span class="calc-result-value" id="piCapital">—</span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">พอร์ตตอนนี้</span>
+              <span class="calc-result-value" id="piCurrent">—</span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">ขาดอีก</span>
+              <span class="calc-result-value c-amber" id="piGap">—</span>
+            </div>
+            <div class="calc-result-row">
+              <span class="calc-result-label">ถ้า DCA ต่อเดือน จะถึงใน</span>
+              <span class="calc-result-value c-accent" id="piEta">—</span>
+            </div>
+          </div>
+          <div class="pi-disclaimer">* ตัวเลขนี้เป็นการประมาณการเท่านั้น ไม่ใช่คำแนะนำการลงทุน</div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== TAB 2: WWM ========== -->
+    <section class="tab-content" id="tab-wwm">
+      <div class="stack">
+
+        <!-- Section A: Event Countdown -->
+        <div>
+          <div class="row-between" style="margin-bottom:12px">
+            <div class="card-title" style="margin:0">🎆 Events</div>
+            <button class="btn btn-sm" onclick="openAddEventModal()">+ Add Event</button>
+          </div>
+          <div class="stack" id="wwmEventsList"></div>
+        </div>
+
+        <!-- Section B: Daily Checklist -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:14px">
+            <div class="card-title" style="margin:0">✅ Daily Checklist</div>
+            <div class="row" style="gap:8px">
+              <button class="btn-ghost btn-sm" onclick="resetDailyTasks()">🔄 Reset Daily</button>
+              <button class="btn btn-sm" onclick="openAddTaskModal()">+ Task</button>
+            </div>
+          </div>
+          <div id="wwmChecklistItems"></div>
+        </div>
+
+        <!-- Section C: WWM Video Ideas -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:14px">
+            <div class="card-title" style="margin:0">📝 WWM Video Ideas</div>
+            <button class="btn btn-sm" onclick="openAddWwmIdeaModal()">+ Add Idea</button>
+          </div>
+          <div id="wwmIdeasList"></div>
+        </div>
+
+        <!-- Section D: Quick Notes -->
+        <div class="card">
+          <div class="card-title">🗒️ Quick Notes</div>
+          <textarea class="notes-textarea" id="wwmNotesArea"
+            placeholder="จด loot location, quest tips, video ideas..."></textarea>
+          <div class="notes-saved" id="notesSavedText"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========== TAB 3: CONTENT HUB ========== -->
+    <section class="tab-content" id="tab-content">
+      <div class="stack">
+
+        <!-- Section A: Topic Bank -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:14px">
+            <div class="card-title" style="margin:0">💡 Topic Bank</div>
+            <button class="btn btn-sm" onclick="openAddTopicModal()">+ Add Topic</button>
+          </div>
+          <div class="filter-tabs" id="topicFilters">
+            <button class="filter-tab active" data-cat="all">All</button>
+            <button class="filter-tab" data-cat="INFJ">INFJ</button>
+            <button class="filter-tab" data-cat="WWM">WWM</button>
+            <button class="filter-tab" data-cat="AI Journey">AI Journey</button>
+            <button class="filter-tab" data-cat="Life">Life</button>
+          </div>
+          <div id="topicList"></div>
+        </div>
+
+        <!-- Section B: Posting Tracker -->
+        <div class="card">
+          <div class="row-between" style="margin-bottom:14px">
+            <div class="card-title" style="margin:0">📅 Posting Tracker</div>
+            <button class="btn btn-sm" onclick="openLogPostModal()">+ Log Post</button>
+          </div>
+          <div id="postingWarn"></div>
+          <div class="posting-stat-row" id="postingStats"></div>
+          <div class="card-title" style="margin-bottom:10px">ประวัติการโพสต์</div>
+          <div id="postingLog"></div>
+        </div>
+
+        <!-- Section C: Platform Quick Links -->
+        <div class="card">
+          <div class="card-title">🔗 Quick Links</div>
+          <div class="quick-links">
+            <a class="quick-link" href="https://www.tiktok.com/tiktokstudio/analytics" target="_blank" rel="noopener">
+              <span>🎵</span> TikTok Analytics ↗
+            </a>
+            <a class="quick-link" href="https://studio.youtube.com" target="_blank" rel="noopener">
+              <span>▶️</span> YouTube Studio ↗
+            </a>
+            <a class="quick-link" href="https://www.bitkub.com" target="_blank" rel="noopener">
+              <span>🪙</span> Bitkub ↗
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== MOBILE BOTTOM NAV ===== -->
+  <nav class="mobile-nav">
+    <div class="mobile-nav-inner">
+      <button class="mobile-tab-btn active" data-tab="investment">
+        <span class="tab-icon">💹</span><span>Investment</span>
+      </button>
+      <button class="mobile-tab-btn" data-tab="wwm">
+        <span class="tab-icon">⚔️</span><span>WWM</span>
+      </button>
+      <button class="mobile-tab-btn" data-tab="content">
+        <span class="tab-icon">📱</span><span>Content</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===== ADD TOPIC MODAL ===== -->
+  <div class="modal-overlay" id="addTopicModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">💡 Add Topic</div>
+        <button class="modal-close" onclick="closeModal('addTopicModal')">✕</button>
+      </div>
+      <div class="form-field">
+        <label>หัวข้อ</label>
+        <input type="text" id="addTopicText" placeholder="เช่น INFJ กับการตัดสินใจ">
+      </div>
+      <div class="form-field">
+        <label>Category</label>
+        <select id="addTopicCat">
+          <option value="INFJ">INFJ</option>
+          <option value="WWM">WWM</option>
+          <option value="AI Journey">AI Journey</option>
+          <option value="Life">Life</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Priority</label>
+        <select id="addTopicPriority">
+          <option value="high">🔴 High</option>
+          <option value="mid">🟡 Mid</option>
+          <option value="low">⚪ Low</option>
+        </select>
+      </div>
+      <div class="form-error" id="addTopicError" style="display:none"></div>
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="closeModal('addTopicModal')">ยกเลิก</button>
+        <button class="btn" onclick="saveAddTopic()">เพิ่ม Topic</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== LOG POST MODAL ===== -->
+  <div class="modal-overlay" id="logPostModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">📅 Log Post</div>
+        <button class="modal-close" onclick="closeModal('logPostModal')">✕</button>
+      </div>
+      <div class="form-field">
+        <label>วันที่โพสต์</label>
+        <input type="date" id="logPostDate">
+      </div>
+      <div class="form-field">
+        <label>Platform</label>
+        <select id="logPostPlatform">
+          <option value="TikTok">🎵 TikTok</option>
+          <option value="YouTube">▶️ YouTube</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>หัวข้อ / ชื่อวิดีโอ</label>
+        <input type="text" id="logPostTitle" placeholder="เช่น INFJ 7w8 ต่างยังไง">
+      </div>
+      <div class="form-error" id="logPostError" style="display:none"></div>
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="closeModal('logPostModal')">ยกเลิก</button>
+        <button class="btn" onclick="saveLogPost()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADD EVENT MODAL ===== -->
+  <div class="modal-overlay" id="addEventModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">🎆 Add Event</div>
+        <button class="modal-close" onclick="closeModal('addEventModal')">✕</button>
+      </div>
+      <div class="form-field">
+        <label>ชื่อ Event</label>
+        <input type="text" id="addEventName" placeholder="เช่น Lantern Festival">
+      </div>
+      <div class="form-field">
+        <label>วันหมดเขต</label>
+        <input type="date" id="addEventDate">
+      </div>
+      <div class="form-field">
+        <label>Note (optional)</label>
+        <input type="text" id="addEventNote" placeholder="เช่น ทำ content ก่อนหมด">
+      </div>
+      <div class="form-error" id="addEventError" style="display:none"></div>
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="closeModal('addEventModal')">ยกเลิก</button>
+        <button class="btn" onclick="saveAddEvent()">เพิ่ม Event</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EDIT EVENT MODAL ===== -->
+  <div class="modal-overlay" id="editEventModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">✏️ แก้ไข Event</div>
+        <button class="modal-close" onclick="closeModal('editEventModal')">✕</button>
+      </div>
+      <input type="hidden" id="editEventId">
+      <div class="form-field">
+        <label>ชื่อ Event</label>
+        <input type="text" id="editEventName">
+      </div>
+      <div class="form-field">
+        <label>วันหมดเขต</label>
+        <input type="date" id="editEventDate">
+      </div>
+      <div class="form-field">
+        <label>Note (optional)</label>
+        <input type="text" id="editEventNote">
+      </div>
+      <div class="form-error" id="editEventError" style="display:none"></div>
+      <div class="form-actions">
+        <button class="btn-danger" onclick="deleteEvent()">ลบ</button>
+        <button class="btn-ghost" onclick="closeModal('editEventModal')">ยกเลิก</button>
+        <button class="btn" onclick="saveEditEvent()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADD TASK MODAL ===== -->
+  <div class="modal-overlay" id="addTaskModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">+ Add Task</div>
+        <button class="modal-close" onclick="closeModal('addTaskModal')">✕</button>
+      </div>
+      <div class="form-field">
+        <label>ชื่อ Task</label>
+        <input type="text" id="addTaskName" placeholder="เช่น Daily commission (4/4)">
+      </div>
+      <div class="form-field">
+        <label>Reset ทุกวัน (04:00)?</label>
+        <select id="addTaskReset">
+          <option value="true">ใช่ — reset ทุกวัน</option>
+          <option value="false">ไม่ — ทำครั้งเดียว</option>
+        </select>
+      </div>
+      <div class="form-error" id="addTaskError" style="display:none"></div>
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="closeModal('addTaskModal')">ยกเลิก</button>
+        <button class="btn" onclick="saveAddTask()">เพิ่ม Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADD WWM IDEA MODAL ===== -->
+  <div class="modal-overlay" id="addWwmIdeaModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">📝 Add WWM Idea</div>
+        <button class="modal-close" onclick="closeModal('addWwmIdeaModal')">✕</button>
+      </div>
+      <div class="form-field">
+        <label>หัวข้อวิดีโอ</label>
+        <input type="text" id="addWwmIdeaTopic" placeholder="เช่น WWM ยาหาจากไหน Part 3">
+      </div>
+      <div class="form-field">
+        <label>Priority</label>
+        <select id="addWwmIdeaPriority">
+          <option value="high">🔴 High</option>
+          <option value="mid">🟡 Mid</option>
+          <option value="low">⚪ Low</option>
+        </select>
+      </div>
+      <div class="form-error" id="addWwmIdeaError" style="display:none"></div>
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="closeModal('addWwmIdeaModal')">ยกเลิก</button>
+        <button class="btn" onclick="saveAddWwmIdea()">เพิ่ม</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADD COIN MODAL ===== -->
+  <div class="modal-overlay" id="addCoinModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">+ Add Coin</div>
+        <button class="modal-close" onclick="closeModal('addCoinModal')">✕</button>
+      </div>
+      <div class="form-field">
+        <label>CoinGecko ID</label>
+        <input type="text" id="addCoinId" placeholder="เช่น bitcoin, ethereum, solana">
+        <span class="form-hint">ดู ID ได้ที่ coingecko.com → URL ของ coin</span>
+      </div>
+      <div class="form-field">
+        <label>Symbol</label>
+        <input type="text" id="addCoinSymbol" placeholder="เช่น BTC, ETH, SOL" style="text-transform:uppercase">
+      </div>
+      <div class="form-field">
+        <label>จำนวนที่ถือ</label>
+        <input type="number" id="addCoinAmount" placeholder="0.001" min="0" step="any">
+      </div>
+      <div class="form-field">
+        <label>ราคาซื้อเฉลี่ย (฿)</label>
+        <input type="number" id="addCoinAvgPrice" placeholder="2800000" min="0" step="any">
+      </div>
+      <div class="form-error" id="addCoinError" style="display:none"></div>
+      <div class="form-actions">
+        <button class="btn-ghost" onclick="closeModal('addCoinModal')">ยกเลิก</button>
+        <button class="btn" onclick="saveAddCoin()">เพิ่ม Coin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EDIT COIN MODAL ===== -->
+  <div class="modal-overlay" id="editCoinModal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="editCoinTitle">✏️ แก้ไข</div>
+        <button class="modal-close" onclick="closeModal('editCoinModal')">✕</button>
+      </div>
+      <input type="hidden" id="editCoinId">
+      <div class="form-field">
+        <label>จำนวนที่ถือ</label>
+        <input type="number" id="editCoinAmount" min="0" step="any">
+      </div>
+      <div class="form-field">
+        <label>ราคาซื้อเฉลี่ย (฿)</label>
+        <input type="number" id="editCoinAvgPrice" min="0" step="any">
+      </div>
+      <div class="form-error" id="editCoinError" style="display:none"></div>
+      <div class="form-actions">
+        <button class="btn-danger" onclick="deleteCoin()">ลบ</button>
+        <button class="btn-ghost" onclick="closeModal('editCoinModal')">ยกเลิก</button>
+        <button class="btn" onclick="saveEditCoin()">บันทึก</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    //  localStorage Utilities
+    // ============================================================
+    const LS = {
+      get(key, fallback = null) {
+        try { const r = localStorage.getItem(key); return r !== null ? JSON.parse(r) : fallback; }
+        catch { return fallback; }
+      },
+      set(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); }
+        catch (e) { console.warn('[LS] write failed:', e); }
+      },
+      init(key, def) {
+        if (localStorage.getItem(key) === null) this.set(key, def);
+        return this.get(key);
+      }
+    };
+
+    // ============================================================
+    //  Default Data
+    // ============================================================
+    const DEFAULTS = {
+      portfolio: [
+        { id: 'bitcoin', symbol: 'BTC', amount: 0.001, avgBuyPriceTHB: 2800000 },
+        { id: 'ethereum', symbol: 'ETH', amount: 0.05, avgBuyPriceTHB: 95000 },
+        { id: 'worldcoin', symbol: 'WLD', amount: 50, avgBuyPriceTHB: 65 }
+      ],
+      wwmEvents: [
+        { id: 1, name: 'Lantern Festival', endDate: '2025-12-31', note: 'ทำ guide ก่อนหมด' }
+      ],
+      wwmChecklist: [
+        { id: 1, task: 'Daily commission (4/4)', done: false, resetDaily: true },
+        { id: 2, task: 'เก็บขวดยา map ใหม่', done: false, resetDaily: false },
+        { id: 3, task: 'Event quest วันนี้', done: false, resetDaily: true }
+      ],
+      checklistDate: '',
+      contentIdeas: [
+        { id: 1, topic: 'INFJ 7w8 ต่างจาก INFJ ทั่วไปยังไง', category: 'INFJ', priority: 'high', done: false },
+        { id: 2, topic: 'สิ่งที่ INFJ ไม่เคยบอกใคร', category: 'INFJ', priority: 'high', done: false },
+        { id: 3, topic: 'WWM ยาหาจากไหน Part 2', category: 'WWM', priority: 'high', done: false },
+        { id: 4, topic: 'INFJ กับ Multipotentiality', category: 'INFJ', priority: 'mid', done: false },
+        { id: 5, topic: 'ทำไม INFJ ชอบเกม WWM', category: 'WWM', priority: 'mid', done: false }
+      ],
+      postingLog: [],
+      dcaSettings: { monthlyAmount: 2000, targetYears: 3, expectedReturnPct: 50 },
+      wwmNotes: ''
+    };
+
+    Object.entries(DEFAULTS).forEach(([k, v]) => LS.init(k, v));
+
+    // ============================================================
+    //  API Cache
+    // ============================================================
+    const cache = {
+      prices: null, pricesAt: 0,
+      fng: null, fngAt: 0,
+      global: null, globalAt: 0
+    };
+    const PRICE_TTL = 5 * 60 * 1000;
+    const FNG_TTL = 30 * 60 * 1000;
+    const GLOBAL_TTL = 5 * 60 * 1000;
+
+    // ============================================================
+    //  Formatting Helpers
+    // ============================================================
+    const fmt = (n, d = 0) => Math.abs(n) >= 1
+      ? n.toLocaleString('th-TH', { minimumFractionDigits: d, maximumFractionDigits: d })
+      : n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 6 });
+
+    const fmtB = (n) => '฿' + fmt(n);
+    const fmtPct = (n) => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
+    const pnlClass = (n) => n >= 0 ? 'c-green' : 'c-red';
+
+    function minsAgo(ts) {
+      const m = Math.floor((Date.now() - ts) / 60000);
+      if (m === 0) return 'เมื่อกี้';
+      if (m === 1) return '1 นาทีที่แล้ว';
+      return `${m} นาทีที่แล้ว`;
+    }
+
+    // ============================================================
+    //  API Fetch Functions
+    // ============================================================
+    async function fetchPrices() {
+      const portfolio = LS.get('portfolio', []);
+      if (!portfolio.length) return {};
+      const ids = [...new Set(portfolio.map(c => c.id))].join(',');
+      const url = `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=thb,usd&include_24hr_change=true`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`CoinGecko ${res.status}`);
+      return res.json();
+    }
+
+    async function fetchFng() {
+      const res = await fetch('https://api.alternative.me/fng/?limit=1');
+      if (!res.ok) throw new Error(`FNG ${res.status}`);
+      return res.json();
+    }
+
+    async function fetchGlobal() {
+      const res = await fetch('https://api.coingecko.com/api/v3/global');
+      if (!res.ok) throw new Error(`Global ${res.status}`);
+      return res.json();
+    }
+
+    async function getPrices() {
+      if (cache.prices && Date.now() - cache.pricesAt < PRICE_TTL) return cache.prices;
+      const data = await fetchPrices();
+      cache.prices = data; cache.pricesAt = Date.now();
+      return data;
+    }
+
+    async function getFng() {
+      if (cache.fng && Date.now() - cache.fngAt < FNG_TTL) return cache.fng;
+      const data = await fetchFng();
+      cache.fng = data; cache.fngAt = Date.now();
+      return data;
+    }
+
+    async function getGlobal() {
+      if (cache.global && Date.now() - cache.globalAt < GLOBAL_TTL) return cache.global;
+      const data = await fetchGlobal();
+      cache.global = data; cache.globalAt = Date.now();
+      return data;
+    }
+
+    // ============================================================
+    //  Portfolio Cards
+    // ============================================================
+    function renderPortfolioCards(prices) {
+      const portfolio = LS.get('portfolio', []);
+      const container = document.getElementById('portfolioCards');
+
+      if (!portfolio.length) {
+        container.innerHTML = `<div class="placeholder" style="grid-column:1/-1">ยังไม่มี coin — กด + Add Coin เพื่อเริ่ม</div>`;
+        return;
+      }
+
+      let totalValue = 0, totalInvested = 0;
+
+      const cards = portfolio.map(coin => {
+        const p = prices[coin.id];
+        const currentPriceTHB = p?.thb ?? 0;
+        const currentPriceUSD = p?.usd ?? 0;
+        const change24h = p?.thb_24h_change ?? 0;
+
+        const currentValue = coin.amount * currentPriceTHB;
+        const invested = coin.amount * coin.avgBuyPriceTHB;
+        const pnlAmount = currentValue - invested;
+        const pnlPct = invested > 0 ? (pnlAmount / invested) * 100 : 0;
+
+        totalValue += currentValue;
+        totalInvested += invested;
+
+        const noPrice = !p;
+        const changeHtml = noPrice
+          ? `<span class="c-dim">—</span>`
+          : `<span class="${pnlClass(change24h)} coin-change">${fmtPct(change24h)}</span>`;
+
+        return `
+          <div class="coin-card">
+            <div class="coin-card-header">
+              <div>
+                <div class="coin-name">${escHtml(coin.symbol)}</div>
+                <div class="coin-symbol">${escHtml(coin.id)}</div>
+              </div>
+              <div style="text-align:right">
+                <div class="coin-price-main mono">${noPrice ? '<span class="c-dim">—</span>' : fmtB(currentPriceTHB)}</div>
+                <div>${changeHtml}</div>
+                ${!noPrice ? `<div class="coin-price-usd">$${currentPriceUSD.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}</div>` : ''}
+              </div>
+            </div>
+            <div class="coin-row">
+              <span class="coin-row-label">ถือ</span>
+              <span class="coin-row-value">${coin.amount} ${escHtml(coin.symbol)}</span>
+            </div>
+            <div class="coin-row">
+              <span class="coin-row-label">มูลค่า</span>
+              <span class="coin-row-value">${noPrice ? '—' : fmtB(currentValue)}</span>
+            </div>
+            <div class="coin-row">
+              <span class="coin-row-label">ซื้อที่เฉลี่ย</span>
+              <span class="coin-row-value">${fmtB(coin.avgBuyPriceTHB)}</span>
+            </div>
+            <div class="coin-pnl">
+              <div>
+                <div class="pnl-label">P&amp;L</div>
+              </div>
+              <div style="text-align:right">
+                <div class="pnl-value ${pnlClass(pnlAmount)}">${noPrice ? '—' : (pnlAmount >= 0 ? '+' : '') + fmtB(pnlAmount)}</div>
+                <div class="pnl-pct ${pnlClass(pnlPct)}">${invested > 0 ? fmtPct(pnlPct) : '—'}</div>
+              </div>
+            </div>
+            <div style="margin-top:12px;text-align:right">
+              <button class="btn-ghost btn-sm" onclick="openEditCoinModal('${escHtml(coin.id)}')">✏️ แก้ไข</button>
+            </div>
+          </div>`;
+      });
+
+      container.innerHTML = cards.join('');
+      renderPortfolioSummary(totalValue, totalInvested);
+      updateHeaderPortfolio(totalValue);
+    }
+
+    function renderPortfolioSummary(totalValue, totalInvested) {
+      const pnlAmount = totalValue - totalInvested;
+      const pnlPct = totalInvested > 0 ? (pnlAmount / totalInvested) * 100 : 0;
+
+      document.getElementById('sumTotalValue').textContent = fmtB(totalValue);
+      document.getElementById('sumTotalInvested').textContent = fmtB(totalInvested);
+
+      const amtEl = document.getElementById('sumPnlAmount');
+      const pctEl = document.getElementById('sumPnlPct');
+      amtEl.textContent = (pnlAmount >= 0 ? '+' : '') + fmtB(pnlAmount);
+      amtEl.className = `summary-pnl-value ${pnlClass(pnlAmount)}`;
+      pctEl.textContent = fmtPct(pnlPct);
+      pctEl.className = `mono ${pnlClass(pnlPct)}`;
+    }
+
+    function updateHeaderPortfolio(totalValue) {
+      document.getElementById('hdrPortfolio').textContent = fmtB(totalValue);
+    }
+
+    // ============================================================
+    //  Market Overview
+    // ============================================================
+    function fngColor(v) {
+      if (v < 25) return 'c-red';
+      if (v < 50) return 'c-amber';
+      if (v < 75) return 'c-green';
+      return 'c-green';
+    }
+
+    function renderFng(data) {
+      const item = data.data[0];
+      const val = parseInt(item.value);
+      const label = item.value_classification;
+
+      const el = document.getElementById('mktFng');
+      el.innerHTML = `<span class="${fngColor(val)}">${val}</span>`;
+      document.getElementById('mktFngLabel').textContent = label;
+
+      // Update header
+      const hdr = document.getElementById('hdrFearGreed');
+      hdr.innerHTML = `<span class="${fngColor(val)}">${val} · ${label}</span>`;
+    }
+
+    function renderGlobal(data) {
+      const btcDom = data.data.market_cap_percentage.btc;
+      document.getElementById('mktBtcDom').textContent = btcDom.toFixed(1) + '%';
+      document.getElementById('mktBtcDomSub').textContent = 'Bitcoin dominance';
+
+      if (cache.prices?.bitcoin) {
+        const ch = cache.prices.bitcoin.thb_24h_change ?? 0;
+        const el = document.getElementById('mktBtc24h');
+        el.innerHTML = `<span class="${pnlClass(ch)}">${fmtPct(ch)}</span>`;
+        document.getElementById('mktBtc24hSub').textContent = 'vs เมื่อวาน';
+      }
+    }
+
+    // ============================================================
+    //  DCA Calculator
+    // ============================================================
+    function initDcaCalc() {
+      const saved = LS.get('dcaSettings', DEFAULTS.dcaSettings);
+      const amountEl = document.getElementById('dcaAmount');
+      const yearsEl = document.getElementById('dcaYears');
+      const returnEl = document.getElementById('dcaReturn');
+
+      amountEl.value = saved.monthlyAmount;
+      yearsEl.value = saved.targetYears;
+      returnEl.value = saved.expectedReturnPct;
+
+      function recalc() {
+        const monthly = +amountEl.value;
+        const years = +yearsEl.value;
+        const returnPct = +returnEl.value;
+        const invested = monthly * years * 12;
+        const expected = invested * (1 + returnPct / 100);
+        const profit = expected - invested;
+
+        document.getElementById('dcaAmountVal').textContent = fmtB(monthly);
+        document.getElementById('dcaYearsVal').textContent = `${years} ปี`;
+        document.getElementById('dcaReturnVal').textContent = `${returnPct}%`;
+        document.getElementById('dcaResInvested').textContent = fmtB(invested);
+        document.getElementById('dcaResExpected').textContent = fmtB(expected);
+        document.getElementById('dcaResProfit').textContent = '+' + fmtB(profit);
+
+        LS.set('dcaSettings', { monthlyAmount: monthly, targetYears: years, expectedReturnPct: returnPct });
+        recalcPassiveIncome(); // sync DCA monthly to PI estimate
+      }
+
+      amountEl.addEventListener('input', recalc);
+      yearsEl.addEventListener('input', recalc);
+      returnEl.addEventListener('input', recalc);
+      recalc();
+    }
+
+    // ============================================================
+    //  Passive Income Calculator
+    // ============================================================
+    function recalcPassiveIncome() {
+      const target = +document.getElementById('piTarget').value || 0;
+      const retPct = +document.getElementById('piReturn').value || 0;
+
+      const required = retPct > 0 ? (target * 12) / (retPct / 100) : 0;
+      const current = parseFloat(document.getElementById('hdrPortfolio').textContent.replace(/[฿,]/g, '')) || 0;
+      const gap = Math.max(0, required - current);
+
+      const monthly = +document.getElementById('dcaAmount').value || 0;
+      const eta = monthly > 0 ? Math.ceil(gap / monthly) : null;
+      const etaYears = eta !== null ? (eta / 12).toFixed(1) : null;
+
+      document.getElementById('piCapital').textContent = fmtB(required);
+      document.getElementById('piCurrent').textContent = fmtB(current);
+      document.getElementById('piGap').textContent = gap > 0 ? fmtB(gap) : '✅ ถึงเป้าแล้ว!';
+      document.getElementById('piEta').textContent = etaYears
+        ? `~${etaYears} ปี (${eta} เดือน)` : '—';
+    }
+
+    document.getElementById('piTarget').addEventListener('input', recalcPassiveIncome);
+    document.getElementById('piReturn').addEventListener('input', recalcPassiveIncome);
+
+    // ============================================================
+    //  Header — WWM Event
+    // ============================================================
+    function renderHeaderWwmEvent() {
+      const events = LS.get('wwmEvents', []);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      let nearest = null, minDays = Infinity;
+      events.forEach(ev => {
+        const d = Math.ceil((new Date(ev.endDate) - today) / 86400000);
+        if (d >= 0 && d < minDays) { minDays = d; nearest = ev; }
+      });
+      const el = document.getElementById('hdrWwmEvent');
+      if (!nearest) { el.textContent = 'ไม่มี event'; return; }
+      if (minDays <= 3) el.innerHTML = `<span class="c-red">⚠️ ${nearest.name} ${minDays}d</span>`;
+      else if (minDays <= 7) el.innerHTML = `<span class="c-amber">${nearest.name} ${minDays}d</span>`;
+      else el.textContent = `${nearest.name} ${minDays}d`;
+    }
+
+    // ============================================================
+    //  Main Load
+    // ============================================================
+    let lastPriceLoadAt = 0;
+
+    async function loadInvestmentData() {
+      document.getElementById('priceError').style.display = 'none';
+      try {
+        const [prices, fng, global] = await Promise.all([getPrices(), getFng(), getGlobal()]);
+        lastPriceLoadAt = Date.now();
+        renderPortfolioCards(prices);
+        renderFng(fng);
+        renderGlobal(global);
+        updateLastUpdated();
+      } catch (err) {
+        console.error('[HQ] load error:', err);
+        document.getElementById('priceError').style.display = 'flex';
+        if (cache.prices) {
+          renderPortfolioCards(cache.prices);
+        } else {
+          renderPortfolioCards({});
+        }
+        if (cache.fng) renderFng(cache.fng);
+        if (cache.global) renderGlobal(cache.global);
+      }
+      recalcPassiveIncome();
+    }
+
+    function updateLastUpdated() {
+      if (!lastPriceLoadAt) return;
+      document.getElementById('lastUpdatedText').textContent = minsAgo(lastPriceLoadAt);
+    }
+
+    // Auto-refresh every 5 minutes
+    setInterval(() => {
+      cache.pricesAt = 0; // force refresh
+      loadInvestmentData();
+    }, PRICE_TTL);
+
+    // Update "X mins ago" every 60s
+    setInterval(updateLastUpdated, 60000);
+
+    // ============================================================
+    //  Tab Navigation
+    // ============================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => {
+        el.classList.toggle('active', el.id === `tab-${tabId}`);
+      });
+      document.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tabId);
+      });
+    }
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // ============================================================
+    //  Modal Utilities
+    // ============================================================
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Close on overlay click or Escape
+    document.querySelectorAll('.modal-overlay').forEach(overlay => {
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) closeModal(overlay.id);
+      });
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.open').forEach(o => closeModal(o.id));
+      }
+    });
+
+    // ============================================================
+    //  Add Coin Modal
+    // ============================================================
+    function openAddCoinModal() {
+      ['addCoinId', 'addCoinSymbol', 'addCoinAmount', 'addCoinAvgPrice'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('addCoinError').style.display = 'none';
+      openModal('addCoinModal');
+      document.getElementById('addCoinId').focus();
+    }
+
+    function saveAddCoin() {
+      const coinId = document.getElementById('addCoinId').value.trim().toLowerCase();
+      const symbol = document.getElementById('addCoinSymbol').value.trim().toUpperCase();
+      const amount = parseFloat(document.getElementById('addCoinAmount').value);
+      const avgPrice = parseFloat(document.getElementById('addCoinAvgPrice').value);
+      const errEl = document.getElementById('addCoinError');
+
+      if (!coinId || !symbol) { showFormError(errEl, 'กรุณากรอก CoinGecko ID และ Symbol'); return; }
+      if (isNaN(amount) || amount <= 0) { showFormError(errEl, 'จำนวนต้องมากกว่า 0'); return; }
+      if (isNaN(avgPrice) || avgPrice <= 0) { showFormError(errEl, 'ราคาซื้อต้องมากกว่า 0'); return; }
+
+      const portfolio = LS.get('portfolio', []);
+      if (portfolio.find(c => c.id === coinId)) {
+        showFormError(errEl, `มี ${coinId} อยู่แล้ว — ใช้ Edit แทน`); return;
+      }
+
+      portfolio.push({ id: coinId, symbol, amount, avgBuyPriceTHB: avgPrice });
+      LS.set('portfolio', portfolio);
+      closeModal('addCoinModal');
+
+      // Force re-fetch to include new coin
+      cache.pricesAt = 0;
+      loadInvestmentData();
+    }
+
+    // ============================================================
+    //  Edit Coin Modal
+    // ============================================================
+    function openEditCoinModal(coinId) {
+      const portfolio = LS.get('portfolio', []);
+      const coin = portfolio.find(c => c.id === coinId);
+      if (!coin) return;
+
+      document.getElementById('editCoinId').value = coin.id;
+      document.getElementById('editCoinTitle').textContent = `✏️ ${coin.symbol}`;
+      document.getElementById('editCoinAmount').value = coin.amount;
+      document.getElementById('editCoinAvgPrice').value = coin.avgBuyPriceTHB;
+      document.getElementById('editCoinError').style.display = 'none';
+      openModal('editCoinModal');
+      document.getElementById('editCoinAmount').focus();
+    }
+
+    function saveEditCoin() {
+      const coinId = document.getElementById('editCoinId').value;
+      const amount = parseFloat(document.getElementById('editCoinAmount').value);
+      const avgPrice = parseFloat(document.getElementById('editCoinAvgPrice').value);
+      const errEl = document.getElementById('editCoinError');
+
+      if (isNaN(amount) || amount <= 0) { showFormError(errEl, 'จำนวนต้องมากกว่า 0'); return; }
+      if (isNaN(avgPrice) || avgPrice <= 0) { showFormError(errEl, 'ราคาซื้อต้องมากกว่า 0'); return; }
+
+      const portfolio = LS.get('portfolio', []);
+      const idx = portfolio.findIndex(c => c.id === coinId);
+      if (idx === -1) return;
+
+      portfolio[idx].amount = amount;
+      portfolio[idx].avgBuyPriceTHB = avgPrice;
+      LS.set('portfolio', portfolio);
+      closeModal('editCoinModal');
+
+      if (cache.prices) renderPortfolioCards(cache.prices);
+    }
+
+    function deleteCoin() {
+      const coinId = document.getElementById('editCoinId').value;
+      if (!confirm(`ลบ ${coinId} ออกจาก portfolio?`)) return;
+      const portfolio = LS.get('portfolio', []).filter(c => c.id !== coinId);
+      LS.set('portfolio', portfolio);
+      closeModal('editCoinModal');
+      if (cache.prices) renderPortfolioCards(cache.prices);
+    }
+
+    // ============================================================
+    //  Helpers
+    // ============================================================
+    function showFormError(el, msg) {
+      el.textContent = msg;
+      el.style.display = 'block';
+    }
+
+    function escHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    // ============================================================
+    //  Boot
+    // ============================================================
+    renderHeaderWwmEvent();
+    initDcaCalc();
+    loadInvestmentData();
+
+    console.log('[HQ] Phase 2 ready ✓');
+
+    // ============================================================
+    //  PHASE 3 — WWM Tab
+    // ============================================================
+
+    // ── Daily Reset ──────────────────────────────────────────────
+    function getGameDay() {
+      const now = new Date();
+      // before 04:00 → still "yesterday's" game day
+      if (now.getHours() < 4) now.setDate(now.getDate() - 1);
+      return now.toISOString().slice(0, 10);
+    }
+
+    function checkDailyReset() {
+      const today = getGameDay();
+      if (LS.get('checklistDate', '') !== today) {
+        const list = LS.get('wwmChecklist', []);
+        list.forEach(item => { if (item.resetDaily) item.done = false; });
+        LS.set('wwmChecklist', list);
+        LS.set('checklistDate', today);
+      }
+    }
+
+    // ── Event Countdown ──────────────────────────────────────────
+    function fmtCountdown(ms) {
+      if (ms <= 0) return 'หมดแล้ว';
+      const totalSec = Math.floor(ms / 1000);
+      const d = Math.floor(totalSec / 86400);
+      const h = Math.floor((totalSec % 86400) / 3600);
+      const m = Math.floor((totalSec % 3600) / 60);
+      const s = totalSec % 60;
+      if (d > 0) return `${d}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m`;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderWwmEvents() {
+      const events = LS.get('wwmEvents', []);
+      const container = document.getElementById('wwmEventsList');
+      if (!events.length) {
+        container.innerHTML = `<div class="placeholder">ยังไม่มี event — กด + Add Event</div>`;
+        return;
+      }
+      const now = new Date();
+      const sorted = [...events].sort((a, b) => new Date(a.endDate) - new Date(b.endDate));
+      container.innerHTML = sorted.map(ev => {
+        const end = new Date(ev.endDate); end.setHours(23, 59, 59, 999);
+        const ms = end - now;
+        const days = Math.ceil(ms / 86400000);
+        const cls = days <= 3 ? 'urgent' : days <= 7 ? 'warning' : '';
+        const warn = days <= 3
+          ? `<div class="event-warning-text c-red">⚠️ ใกล้หมดแล้ว — ทำ content ด่วน!</div>`
+          : days <= 7
+            ? `<div class="event-warning-text c-amber">⏳ เหลือน้อยกว่า 7 วัน</div>`
+            : '';
+        return `
+          <div class="event-card ${cls}" id="evcard-${ev.id}">
+            <div class="event-card-header">
+              <div>
+                <div class="event-name">${escHtml(ev.name)}</div>
+                ${ev.note ? `<div class="event-note">${escHtml(ev.note)}</div>` : ''}
+              </div>
+              <button class="btn-ghost btn-sm" onclick="openEditEventModal(${ev.id})">แก้ไข</button>
+            </div>
+            <div class="event-countdown" id="evcd-${ev.id}">${fmtCountdown(ms)}</div>
+            <div class="event-end-date">หมด ${ev.endDate}</div>
+            ${warn}
+          </div>`;
+      }).join('');
+    }
+
+    // Tick every second — update only countdown text
+    function tickCountdowns() {
+      const events = LS.get('wwmEvents', []);
+      const now = new Date();
+      events.forEach(ev => {
+        const el = document.getElementById(`evcd-${ev.id}`);
+        if (!el) return;
+        const end = new Date(ev.endDate); end.setHours(23, 59, 59, 999);
+        el.textContent = fmtCountdown(end - now);
+      });
+    }
+    setInterval(tickCountdowns, 1000);
+
+    // ── Checklist ────────────────────────────────────────────────
+    function renderWwmChecklist() {
+      const list = LS.get('wwmChecklist', []);
+      const container = document.getElementById('wwmChecklistItems');
+      if (!list.length) {
+        container.innerHTML = `<div style="color:var(--text-dim);font-size:14px;padding:8px 0">ยังไม่มี task</div>`;
+        return;
+      }
+      container.innerHTML = list.map(item => `
+        <div class="checklist-item">
+          <input type="checkbox" class="checklist-cb" ${item.done ? 'checked' : ''}
+            onchange="toggleTask(${item.id}, this.checked)">
+          <span class="checklist-label ${item.done ? 'done' : ''}">${escHtml(item.task)}</span>
+          ${item.resetDaily ? `<span class="checklist-tag">daily</span>` : ''}
+          <button class="checklist-del" onclick="deleteTask(${item.id})" title="ลบ">✕</button>
+        </div>`).join('');
+    }
+
+    function toggleTask(id, done) {
+      const list = LS.get('wwmChecklist', []);
+      const item = list.find(t => t.id === id);
+      if (item) { item.done = done; LS.set('wwmChecklist', list); }
+      renderWwmChecklist();
+    }
+
+    function deleteTask(id) {
+      const list = LS.get('wwmChecklist', []).filter(t => t.id !== id);
+      LS.set('wwmChecklist', list);
+      renderWwmChecklist();
+    }
+
+    function resetDailyTasks() {
+      const list = LS.get('wwmChecklist', []);
+      list.forEach(item => { if (item.resetDaily) item.done = false; });
+      LS.set('wwmChecklist', list);
+      LS.set('checklistDate', getGameDay());
+      renderWwmChecklist();
+    }
+
+    // ── WWM Ideas ────────────────────────────────────────────────
+    function renderWwmIdeas() {
+      const all = LS.get('contentIdeas', []);
+      const wwm = all.filter(i => i.category === 'WWM');
+      const container = document.getElementById('wwmIdeasList');
+      if (!wwm.length) {
+        container.innerHTML = `<div style="color:var(--text-dim);font-size:14px;padding:8px 0">ยังไม่มี idea — กด + Add Idea</div>`;
+        return;
+      }
+      const order = { high: 0, mid: 1, low: 2 };
+      const sorted = [...wwm].sort((a, b) => (order[a.priority] ?? 9) - (order[b.priority] ?? 9));
+      container.innerHTML = sorted.map(idea => `
+        <div class="idea-item">
+          <input type="checkbox" class="idea-cb" ${idea.done ? 'checked' : ''}
+            onchange="toggleWwmIdea(${idea.id}, this.checked)">
+          <span class="badge badge-${idea.priority}">${idea.priority}</span>
+          <span class="idea-text ${idea.done ? 'done' : ''}">${escHtml(idea.topic)}</span>
+          <button class="idea-del" onclick="deleteWwmIdea(${idea.id})" title="ลบ">✕</button>
+        </div>`).join('');
+    }
+
+    function toggleWwmIdea(id, done) {
+      const list = LS.get('contentIdeas', []);
+      const item = list.find(i => i.id === id);
+      if (item) { item.done = done; LS.set('contentIdeas', list); }
+      renderWwmIdeas();
+    }
+
+    function deleteWwmIdea(id) {
+      const list = LS.get('contentIdeas', []).filter(i => i.id !== id);
+      LS.set('contentIdeas', list);
+      renderWwmIdeas();
+    }
+
+    // ── Quick Notes ──────────────────────────────────────────────
+    function initWwmNotes() {
+      const ta = document.getElementById('wwmNotesArea');
+      const msg = document.getElementById('notesSavedText');
+      ta.value = LS.get('wwmNotes', '');
+      let timer;
+      ta.addEventListener('input', () => {
+        msg.textContent = 'กำลังบันทึก…';
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          LS.set('wwmNotes', ta.value);
+          msg.textContent = '✓ บันทึกแล้ว';
+          setTimeout(() => { msg.textContent = ''; }, 2000);
+        }, 1000);
+      });
+    }
+
+    // ── Event Modals ─────────────────────────────────────────────
+    function openAddEventModal() {
+      ['addEventName', 'addEventNote'].forEach(id => document.getElementById(id).value = '');
+      document.getElementById('addEventDate').value = '';
+      document.getElementById('addEventError').style.display = 'none';
+      openModal('addEventModal');
+      document.getElementById('addEventName').focus();
+    }
+
+    function saveAddEvent() {
+      const name = document.getElementById('addEventName').value.trim();
+      const date = document.getElementById('addEventDate').value;
+      const note = document.getElementById('addEventNote').value.trim();
+      const errEl = document.getElementById('addEventError');
+      if (!name) { showFormError(errEl, 'กรุณากรอกชื่อ event'); return; }
+      if (!date) { showFormError(errEl, 'กรุณาเลือกวันหมดเขต'); return; }
+      const events = LS.get('wwmEvents', []);
+      events.push({ id: Date.now(), name, endDate: date, note });
+      LS.set('wwmEvents', events);
+      closeModal('addEventModal');
+      renderWwmEvents();
+      renderHeaderWwmEvent();
+    }
+
+    function openEditEventModal(id) {
+      const events = LS.get('wwmEvents', []);
+      const ev = events.find(e => e.id === id);
+      if (!ev) return;
+      document.getElementById('editEventId').value = ev.id;
+      document.getElementById('editEventName').value = ev.name;
+      document.getElementById('editEventDate').value = ev.endDate;
+      document.getElementById('editEventNote').value = ev.note || '';
+      document.getElementById('editEventError').style.display = 'none';
+      openModal('editEventModal');
+    }
+
+    function saveEditEvent() {
+      const id = +document.getElementById('editEventId').value;
+      const name = document.getElementById('editEventName').value.trim();
+      const date = document.getElementById('editEventDate').value;
+      const note = document.getElementById('editEventNote').value.trim();
+      const errEl = document.getElementById('editEventError');
+      if (!name) { showFormError(errEl, 'กรุณากรอกชื่อ event'); return; }
+      if (!date) { showFormError(errEl, 'กรุณาเลือกวันหมดเขต'); return; }
+      const events = LS.get('wwmEvents', []);
+      const idx = events.findIndex(e => e.id === id);
+      if (idx !== -1) { events[idx] = { id, name, endDate: date, note }; }
+      LS.set('wwmEvents', events);
+      closeModal('editEventModal');
+      renderWwmEvents();
+      renderHeaderWwmEvent();
+    }
+
+    function deleteEvent() {
+      const id = +document.getElementById('editEventId').value;
+      const name = document.getElementById('editEventName').value;
+      if (!confirm(`ลบ event "${name}"?`)) return;
+      const events = LS.get('wwmEvents', []).filter(e => e.id !== id);
+      LS.set('wwmEvents', events);
+      closeModal('editEventModal');
+      renderWwmEvents();
+      renderHeaderWwmEvent();
+    }
+
+    // ── Task Modal ───────────────────────────────────────────────
+    function openAddTaskModal() {
+      document.getElementById('addTaskName').value = '';
+      document.getElementById('addTaskReset').value = 'true';
+      document.getElementById('addTaskError').style.display = 'none';
+      openModal('addTaskModal');
+      document.getElementById('addTaskName').focus();
+    }
+
+    function saveAddTask() {
+      const name = document.getElementById('addTaskName').value.trim();
+      const reset = document.getElementById('addTaskReset').value === 'true';
+      const errEl = document.getElementById('addTaskError');
+      if (!name) { showFormError(errEl, 'กรุณากรอกชื่อ task'); return; }
+      const list = LS.get('wwmChecklist', []);
+      list.push({ id: Date.now(), task: name, done: false, resetDaily: reset });
+      LS.set('wwmChecklist', list);
+      closeModal('addTaskModal');
+      renderWwmChecklist();
+    }
+
+    // ── WWM Idea Modal ───────────────────────────────────────────
+    function openAddWwmIdeaModal() {
+      document.getElementById('addWwmIdeaTopic').value = '';
+      document.getElementById('addWwmIdeaPriority').value = 'high';
+      document.getElementById('addWwmIdeaError').style.display = 'none';
+      openModal('addWwmIdeaModal');
+      document.getElementById('addWwmIdeaTopic').focus();
+    }
+
+    function saveAddWwmIdea() {
+      const topic = document.getElementById('addWwmIdeaTopic').value.trim();
+      const priority = document.getElementById('addWwmIdeaPriority').value;
+      const errEl = document.getElementById('addWwmIdeaError');
+      if (!topic) { showFormError(errEl, 'กรุณากรอกหัวข้อวิดีโอ'); return; }
+      const list = LS.get('contentIdeas', []);
+      list.push({ id: Date.now(), topic, category: 'WWM', priority, done: false });
+      LS.set('contentIdeas', list);
+      closeModal('addWwmIdeaModal');
+      renderWwmIdeas();
+    }
+
+    // ── Boot WWM ─────────────────────────────────────────────────
+    checkDailyReset();
+    renderWwmEvents();
+    renderWwmChecklist();
+    renderWwmIdeas();
+    initWwmNotes();
+
+    console.log('[HQ] Phase 3 ready ✓');
+
+    // ============================================================
+    //  PHASE 4 — Content Hub
+    // ============================================================
+
+    let activeTopicCat = 'all';
+
+    // ── Topic Bank ───────────────────────────────────────────────
+    function renderTopicList() {
+      const all = LS.get('contentIdeas', []);
+      const order = { high: 0, mid: 1, low: 2 };
+      const sorted = [...all].sort((a, b) => (order[a.priority] ?? 9) - (order[b.priority] ?? 9));
+      const items = activeTopicCat === 'all' ? sorted : sorted.filter(i => i.category === activeTopicCat);
+
+      const pending = items.filter(i => !i.done);
+      const done = items.filter(i => i.done);
+
+      const renderItem = i => `
+        <div class="topic-item">
+          <input type="checkbox" class="topic-cb" ${i.done ? 'checked' : ''}
+            onchange="toggleTopic(${i.id}, this.checked)">
+          <div class="topic-body">
+            <div class="topic-text ${i.done ? 'done' : ''}">${escHtml(i.topic)}</div>
+            <div class="topic-meta">
+              <span class="badge badge-${i.priority}">${i.priority}</span>
+              <span class="topic-cat">${escHtml(i.category)}</span>
+            </div>
+          </div>
+          <button class="topic-del" onclick="deleteTopic(${i.id})" title="ลบ">✕</button>
+        </div>`;
+
+      let html = '';
+      if (!pending.length && !done.length) {
+        html = `<div style="color:var(--text-dim);font-size:14px;padding:16px 0;text-align:center">ยังไม่มี topic — กด + Add Topic</div>`;
+      } else {
+        html += pending.map(renderItem).join('');
+        if (done.length) {
+          html += `<div class="topic-section-label">✓ Done (${done.length})</div>`;
+          html += done.map(renderItem).join('');
+        }
+      }
+      document.getElementById('topicList').innerHTML = html;
+    }
+
+    function toggleTopic(id, done) {
+      const list = LS.get('contentIdeas', []);
+      const item = list.find(i => i.id === id);
+      if (item) { item.done = done; LS.set('contentIdeas', list); }
+      renderTopicList();
+      renderWwmIdeas(); // sync WWM tab
+    }
+
+    function deleteTopic(id) {
+      const list = LS.get('contentIdeas', []).filter(i => i.id !== id);
+      LS.set('contentIdeas', list);
+      renderTopicList();
+      renderWwmIdeas();
+    }
+
+    function initTopicFilters() {
+      document.getElementById('topicFilters').addEventListener('click', e => {
+        const btn = e.target.closest('.filter-tab');
+        if (!btn) return;
+        document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeTopicCat = btn.dataset.cat;
+        renderTopicList();
+      });
+    }
+
+    // ── Add Topic Modal ──────────────────────────────────────────
+    function openAddTopicModal() {
+      document.getElementById('addTopicText').value = '';
+      document.getElementById('addTopicCat').value = activeTopicCat !== 'all' ? activeTopicCat : 'INFJ';
+      document.getElementById('addTopicPriority').value = 'high';
+      document.getElementById('addTopicError').style.display = 'none';
+      openModal('addTopicModal');
+      document.getElementById('addTopicText').focus();
+    }
+
+    function saveAddTopic() {
+      const topic = document.getElementById('addTopicText').value.trim();
+      const category = document.getElementById('addTopicCat').value;
+      const priority = document.getElementById('addTopicPriority').value;
+      const errEl = document.getElementById('addTopicError');
+      if (!topic) { showFormError(errEl, 'กรุณากรอกหัวข้อ'); return; }
+      const list = LS.get('contentIdeas', []);
+      list.push({ id: Date.now(), topic, category, priority, done: false });
+      LS.set('contentIdeas', list);
+      closeModal('addTopicModal');
+      renderTopicList();
+      renderWwmIdeas();
+    }
+
+    // ── Posting Tracker ──────────────────────────────────────────
+    function renderPostingTracker() {
+      const log = LS.get('postingLog', []);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const WEEKLY_GOAL = 3;
+
+      // Start of this week (Monday)
+      const weekStart = new Date(today);
+      weekStart.setDate(today.getDate() - ((today.getDay() + 6) % 7));
+
+      const thisWeek = log.filter(p => new Date(p.date) >= weekStart);
+
+      // Most recent post
+      const sorted = [...log].sort((a, b) => new Date(b.date) - new Date(a.date));
+      const latest = sorted[0];
+      const daysSince = latest
+        ? Math.floor((today - new Date(latest.date)) / 86400000)
+        : null;
+
+      // Warning
+      const warnEl = document.getElementById('postingWarn');
+      if (daysSince === null) {
+        warnEl.innerHTML = `<div class="posting-warn">⚠️ ยังไม่เคย log post — เริ่มเลย!</div>`;
+      } else if (daysSince > 3) {
+        warnEl.innerHTML = `<div class="posting-warn">⚠️ ไม่ได้โพสต์มา ${daysSince} วันแล้ว — ถึงเวลาสร้าง content!</div>`;
+      } else {
+        warnEl.innerHTML = '';
+      }
+
+      // Stats
+      const lastLabel = daysSince === null ? '—'
+        : daysSince === 0 ? 'วันนี้'
+          : daysSince === 1 ? 'เมื่อวาน'
+            : `${daysSince} วันที่แล้ว`;
+
+      const weekColor = thisWeek.length >= WEEKLY_GOAL ? 'c-green' : thisWeek.length >= 1 ? 'c-amber' : 'c-red';
+
+      document.getElementById('postingStats').innerHTML = `
+        <div class="posting-stat">
+          <div class="posting-stat-value ${daysSince !== null && daysSince > 3 ? 'c-amber' : ''}">${lastLabel}</div>
+          <div class="posting-stat-label">โพสต์ล่าสุด</div>
+        </div>
+        <div class="posting-stat">
+          <div class="posting-stat-value ${weekColor}">${thisWeek.length} / ${WEEKLY_GOAL}</div>
+          <div class="posting-stat-label">สัปดาห์นี้ (เป้า ${WEEKLY_GOAL})</div>
+        </div>
+        <div class="posting-stat">
+          <div class="posting-stat-value">${log.length}</div>
+          <div class="posting-stat-label">ทั้งหมด</div>
+        </div>`;
+
+      // Log list (10 most recent)
+      const logEl = document.getElementById('postingLog');
+      if (!sorted.length) {
+        logEl.innerHTML = `<div style="color:var(--text-dim);font-size:14px;padding:8px 0">ยังไม่มีประวัติ</div>`;
+        return;
+      }
+      const platformIcon = p => p === 'TikTok' ? '🎵' : '▶️';
+      logEl.innerHTML = sorted.slice(0, 20).map(p => `
+        <div class="post-log-item">
+          <span class="post-log-date">${p.date}</span>
+          <span class="post-log-platform">${platformIcon(p.platform)} ${escHtml(p.platform)}</span>
+          <span class="post-log-title">${escHtml(p.title || '—')}</span>
+          <button class="post-log-del" onclick="deletePost(${p.id})" title="ลบ">✕</button>
+        </div>`).join('');
+    }
+
+    function deletePost(id) {
+      const list = LS.get('postingLog', []).filter(p => p.id !== id);
+      LS.set('postingLog', list);
+      renderPostingTracker();
+    }
+
+    // ── Log Post Modal ───────────────────────────────────────────
+    function openLogPostModal() {
+      const today = new Date().toISOString().slice(0, 10);
+      document.getElementById('logPostDate').value = today;
+      document.getElementById('logPostPlatform').value = 'TikTok';
+      document.getElementById('logPostTitle').value = '';
+      document.getElementById('logPostError').style.display = 'none';
+      openModal('logPostModal');
+      document.getElementById('logPostTitle').focus();
+    }
+
+    function saveLogPost() {
+      const date = document.getElementById('logPostDate').value;
+      const platform = document.getElementById('logPostPlatform').value;
+      const title = document.getElementById('logPostTitle').value.trim();
+      const errEl = document.getElementById('logPostError');
+      if (!date) { showFormError(errEl, 'กรุณาเลือกวันที่'); return; }
+      if (!title) { showFormError(errEl, 'กรุณากรอกหัวข้อ'); return; }
+      const list = LS.get('postingLog', []);
+      list.push({ id: Date.now(), date, platform, title });
+      LS.set('postingLog', list);
+      closeModal('logPostModal');
+      renderPostingTracker();
+    }
+
+    // ── Boot Content Hub ─────────────────────────────────────────
+    initTopicFilters();
+    renderTopicList();
+    renderPostingTracker();
+
+    console.log('[HQ] Phase 4 ready ✓');
+
+    // ============================================================
+    //  PHASE 5 — Polish
+    // ============================================================
+
+    // ── Dynamic sticky nav top ───────────────────────────────────
+    function fixStickyNav() {
+      const h = document.querySelector('.header').offsetHeight;
+      document.getElementById('tabNav').style.top = h + 'px';
+    }
+    fixStickyNav();
+    window.addEventListener('resize', fixStickyNav);
+
+    // ── Urgency dots ─────────────────────────────────────────────
+    function updateUrgencyDots() {
+      // WWM dot: any event ≤ 3 days
+      const events = LS.get('wwmEvents', []);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const urgent = events.some(ev => {
+        const days = Math.ceil((new Date(ev.endDate) - today) / 86400000);
+        return days >= 0 && days <= 3;
+      });
+      document.getElementById('wwmUrgencyDot').classList.toggle('show', urgent);
+
+      // Content dot: no post in > 3 days
+      const log = LS.get('postingLog', []);
+      let overdue = false;
+      if (!log.length) {
+        overdue = true;
+      } else {
+        const latest = log.reduce((a, b) => new Date(a.date) > new Date(b.date) ? a : b);
+        const daysSince = Math.floor((today - new Date(latest.date)) / 86400000);
+        overdue = daysSince > 3;
+      }
+      document.getElementById('contentUrgencyDot').classList.toggle('show', overdue);
+    }
+    updateUrgencyDots();
+
+    // ── Enter key → submit modal forms ───────────────────────────
+    const enterSubmitMap = {
+      addCoinModal: 'saveAddCoin',
+      editCoinModal: 'saveEditCoin',
+      addEventModal: 'saveAddEvent',
+      editEventModal: 'saveEditEvent',
+      addTaskModal: 'saveAddTask',
+      addWwmIdeaModal: 'saveAddWwmIdea',
+      addTopicModal: 'saveAddTopic',
+      logPostModal: 'saveLogPost',
+    };
+    document.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' || e.shiftKey) return;
+      const open = document.querySelector('.modal-overlay.open');
+      if (!open) return;
+      const fnName = enterSubmitMap[open.id];
+      if (fnName && window[fnName]) { e.preventDefault(); window[fnName](); }
+    });
+
+    // ── Re-run urgency dots after data changes ────────────────────
+    // Patch saveAddEvent / saveEditEvent / deleteEvent / saveLogPost / deletePost
+    // to call updateUrgencyDots after they finish
+    const _origSaveAddEvent = saveAddEvent;
+    const _origSaveEditEvent = saveEditEvent;
+    const _origDeleteEvent = deleteEvent;
+    const _origSaveLogPost = saveLogPost;
+    const _origDeletePost = deletePost;
+
+    window.saveAddEvent = () => { _origSaveAddEvent(); updateUrgencyDots(); };
+    window.saveEditEvent = () => { _origSaveEditEvent(); updateUrgencyDots(); };
+    window.deleteEvent = () => { _origDeleteEvent(); updateUrgencyDots(); };
+    window.saveLogPost = () => { _origSaveLogPost(); updateUrgencyDots(); };
+    window.deletePost = (id) => { _origDeletePost(id); updateUrgencyDots(); };
+
+    // ── piCurrent: sync after price data lands ────────────────────
+    // recalcPassiveIncome already reads hdrPortfolio text which is
+    // set by renderPortfolioCards → updateHeaderPortfolio. Trigger
+    // a second pass once the DOM has the live value.
+    const _origLoad = loadInvestmentData;
+    window.loadInvestmentData = async () => {
+      await _origLoad();
+      recalcPassiveIncome();
+    };
+
+    // ── Refresh button (click the 🔄 to force reload) ────────────
+    document.querySelector('.header-update').style.cursor = 'pointer';
+    document.querySelector('.header-update').title = 'คลิกเพื่อรีเฟรชราคา';
+    document.querySelector('.header-update').addEventListener('click', () => {
+      cache.pricesAt = 0;
+      cache.fngAt = 0;
+      cache.globalAt = 0;
+      loadInvestmentData();
+    });
+
+    console.log('[HQ] Phase 5 ready ✓ — all systems go 🚀');
+  </script>
+
+</body>
+
+</html>
